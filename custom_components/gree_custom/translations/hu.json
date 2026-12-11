@@ -259,6 +259,12 @@
     },
     "entity": {
         "sensor": {
+            "ambient_temperature": {
+                "name": "Környezeti hőmérséklet"
+            },
+            "temperature_compensation": {
+                "name": "Hőmérséklet-kompenzáció"
+            },
             "indoor_temperature": {
                 "name": "Beltéri hőmérséklet"
             },

@@ -259,6 +259,12 @@
     },
     "entity": {
         "sensor": {
+            "ambient_temperature": {
+                "name": "Ortam sıcaklığı"
+            },
+            "temperature_compensation": {
+                "name": "Sıcaklık kompanzasyonu"
+            },
             "indoor_temperature": {
                 "name": "İç Sıcaklık"
             },

@@ -259,6 +259,12 @@
     },
     "entity": {
         "sensor": {
+            "ambient_temperature": {
+                "name": "Umgebungstemperatur"
+            },
+            "temperature_compensation": {
+                "name": "Temperaturkompensation"
+            },
             "indoor_temperature": {
                 "name": "Innentemperatur"
             },
