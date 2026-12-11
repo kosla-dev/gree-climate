@@ -306,7 +306,68 @@ async def test_the_room_temperature_prefers_temsen(unit: FakeGreeDevice) -> None
     try:
         assert device.indoors_temperature_c == 21
         assert device.supports_property(GreeProp("TemSen"))
-        assert not device.supports_property(GreeProp("EnvTem"))
+        assert device.supports_property(GreeProp("EnvTem"))
+        assert device.ambient_temperature_c == 24
+    finally:
+        await transport.disconnect()
+
+
+async def test_temperature_diagnostics_follow_ifeel_reports(
+    unit: FakeGreeDevice,
+) -> None:
+    """Retain independent ambient and compensation values across polls."""
+    unit.values.update({"TemSen": 63, "EnvTem": 63, "CpsTem": 0})
+    device, transport = await bind(unit)
+
+    try:
+        assert device.indoors_temperature_c == 23
+        assert device.ambient_temperature_c == 23
+        assert device.temperature_compensation_c == 0
+
+        unit.values.update({"TemSen": 61, "EnvTem": 64, "CpsTem": 3})
+        await device.fetch_device_status()
+        assert device.indoors_temperature_c == 21
+        assert device.ambient_temperature_c == 24
+        assert device.temperature_compensation_c == 3
+
+        unit.values.update({"TemSen": 63, "EnvTem": 63, "CpsTem": 0})
+        await device.fetch_device_status()
+        assert device.indoors_temperature_c == 23
+        assert device.ambient_temperature_c == 23
+        assert device.temperature_compensation_c == 0
+    finally:
+        await transport.disconnect()
+
+
+async def test_temperature_diagnostics_without_offset(
+    unit: FakeGreeDevice,
+) -> None:
+    """Do not subtract 40 on units that report plain Celsius."""
+    unit.values.update({"TemSen": 23, "EnvTem": 26, "CpsTem": 3})
+    device, transport = await bind(unit)
+
+    try:
+        assert device.indoors_temperature_c == 23
+        assert device.ambient_temperature_c == 26
+        assert device.temperature_compensation_c == 3
+    finally:
+        await transport.disconnect()
+
+
+async def test_temperature_diagnostics_not_supported(
+    unit: FakeGreeDevice,
+) -> None:
+    """Missing diagnostic properties do not affect the room temperature."""
+    unit.values["TemSen"] = 63
+    unit.unsupported_props = {"EnvTem", "CpsTem"}
+    device, transport = await bind(unit)
+
+    try:
+        assert device.indoors_temperature_c == 23
+        assert device.ambient_temperature_c is None
+        assert device.temperature_compensation_c is None
+        assert not device.supports_property(GreeProp.SENSOR_INDOOR_TEMPERATURE_2)
+        assert not device.supports_property(GreeProp.SENSOR_TEMPERATURE_COMPENSATION)
     finally:
         await transport.disconnect()
 
