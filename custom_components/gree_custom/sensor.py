@@ -25,6 +25,7 @@ from homeassistant.helpers.typing import StateType
 
 from .aiogree.device import GreeDevice
 from .const import (
+    GATTR_AMBIENT_TEMPERATURE,
     GATTR_COMPRESSOR_FREQUENCY,
     GATTR_COMPRESSOR_RUNNING,
     GATTR_COMPRESSOR_TEMPERATURE,
@@ -33,6 +34,7 @@ from .const import (
     GATTR_INDOOR_TEMPERATURE,
     GATTR_OUTDOOR_COIL_TEMPERATURE,
     GATTR_OUTDOOR_TEMPERATURE,
+    GATTR_TEMPERATURE_COMPENSATION,
 )
 from .coordinator import GreeConfigEntry, GreeCoordinator
 from .entity import GreeEntity, GreeEntityDescription
@@ -82,6 +84,30 @@ SENSOR_TYPES: list[GreeSensorDescription] = [
         native_unit_of_measurement=PERCENTAGE,
         suggested_display_precision=0,
         value_func=lambda device: device.humidity,
+    ),
+    GreeSensorDescription(
+        auto_device_support=True,
+        key=GATTR_AMBIENT_TEMPERATURE,
+        translation_key=GATTR_AMBIENT_TEMPERATURE,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        suggested_display_precision=0,
+        entity_registry_enabled_default=False,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_func=lambda device: device.ambient_temperature_c,
+    ),
+    GreeSensorDescription(
+        auto_device_support=True,
+        key=GATTR_TEMPERATURE_COMPENSATION,
+        translation_key=GATTR_TEMPERATURE_COMPENSATION,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        suggested_display_precision=0,
+        entity_registry_enabled_default=False,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_func=lambda device: device.temperature_compensation_c,
     ),
     # Compressor telemetry. Created only when the unit reports it, and
     # disabled by default. Diagnostic, so the area card leaves the coil and

@@ -262,6 +262,12 @@
             "indoor_temperature": {
                 "name": "Indoor Temperature"
             },
+            "ambient_temperature": {
+                "name": "Ambient Temperature"
+            },
+            "temperature_compensation": {
+                "name": "Temperature Compensation"
+            },
             "outdoor_temperature": {
                 "name": "Outdoor Temperature"
             },

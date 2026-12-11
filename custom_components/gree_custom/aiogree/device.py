@@ -125,6 +125,7 @@ class GreeDevice:
         self._capabilities: list[GreeProp] = capabilities or list(GreeProp)
 
         self._temp_processor_indoors: TempOffsetResolver | None = None
+        self._temp_processor_ambient = TempOffsetResolver()
         self._temp_processor_outdoors: TempOffsetResolver | None = None
         # One resolver per telemetry temperature, because each keeps its own
         # lowest and highest value.
@@ -530,12 +531,20 @@ class GreeDevice:
         self._state.invalidate_missing_properties()
 
         # Sensors should also be invalidated if their values are not expected (=0)
-        self._indoor_temp_sensor_prop = self._state.invalidate_missing_property_group(
-            [
-                GreeProp.SENSOR_INDOOR_TEMPERATURE_1,
-                GreeProp.SENSOR_INDOOR_TEMPERATURE_2,
-            ]
+        # Preserve the existing room temperature preference, but retain EnvTem
+        # independently for diagnostic telemetry when the device reports it.
+        room_props = (
+            GreeProp.SENSOR_INDOOR_TEMPERATURE_1,
+            GreeProp.SENSOR_INDOOR_TEMPERATURE_2,
         )
+        self._indoor_temp_sensor_prop = next(
+            (prop for prop in room_props if self._state.raw.get(prop, 0) != 0),
+            None,
+        )
+        for prop in room_props:
+            if self._state.raw.get(prop, 0) == 0:
+                if prop in self._state.polled_properties:
+                    self._state.remove(prop)
 
         self._outdoor_temp_sensor_prop = self._state.invalidate_missing_property_group(
             [
@@ -870,6 +879,25 @@ class GreeDevice:
             if raw_c is not None
             else None
         )
+
+    @property
+    def ambient_temperature_c(self) -> int | None:
+        """Return the independently reported ambient temperature."""
+        prop = GreeProp.SENSOR_INDOOR_TEMPERATURE_2
+        if not self._state.supports(prop):
+            return None
+        raw = self._state.raw.get(prop)
+        if raw is None or raw == 0:
+            return None
+        return int(self._temp_processor_ambient.evaluate(raw))
+
+    @property
+    def temperature_compensation_c(self) -> int | None:
+        """Return the reported temperature compensation, including zero."""
+        prop = GreeProp.SENSOR_TEMPERATURE_COMPENSATION
+        if not self._state.supports(prop):
+            return None
+        return self._state.raw.get(prop)
 
     @property
     def outdoors_temperature_c(self) -> int | None:

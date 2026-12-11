@@ -94,6 +94,7 @@ class GreeProp(StrEnum):
     # EnvTem reads about 3 degrees higher (issue 592, see docs/protocol.md).
     SENSOR_INDOOR_TEMPERATURE_1 = "TemSen"
     SENSOR_INDOOR_TEMPERATURE_2 = "EnvTem"
+    SENSOR_TEMPERATURE_COMPENSATION = "CpsTem"
     # outside temperature sensors, used to read the current outdoors temperature, if available, ordered by preference
     SENSOR_OUTSIDE_TEMPERATURE_1 = "TemsSenOut"
     SENSOR_OUTSIDE_TEMPERATURE_2 = "OutEnvTem"
@@ -175,7 +176,6 @@ class OtherProps(StrEnum):
     UNKN_Coolmod = "Coolmod"
     UNKN_CoolNoise = "CoolNoise"
     UNKN_CoolSvStTemMin = "CoolSvStTemMin"
-    UNKN_CpsTem = "CpsTem"
     UNKN_CurTmHor = "CurTmHor"
     UNKN_CurTmMin = "CurTmMin"
     UNKN_Dazzling = "Dazzling"
